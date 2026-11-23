@@ -1,10 +1,12 @@
 import { router } from 'expo-router';
-import { Award, ClipboardCheck, Dna, LogOut, Palette, Trash2, UsersRound } from 'lucide-react-native';
+import { Award, BellRing, ClipboardCheck, Dna, FileText, LogOut, Palette, Trash2, UsersRound } from 'lucide-react-native';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { symboleProfil } from '../../components/icones';
 import { Bouton, Carte, Ecran, ESPACE, Ligne, Section, Texte, Vignette } from '../../components/ui';
-import { envoyer, Referentiel } from '../../lib/api';
+import { Eleve, envoyer, Referentiel } from '../../lib/api';
+import { oublierPush } from '../../lib/push';
+import { BADGES } from '../../components/candidature';
 import { formaterDate, niveauJeu } from '../../lib/format';
 import { estCurateur, useSession } from '../../lib/session';
 import { useChargement } from '../../lib/useChargement';
@@ -27,7 +29,7 @@ function Info({ libelle, valeur, dernier }: { libelle: string; valeur: string; d
 
 export default function Profil() {
   const { theme: t, mode } = useReglagesTheme();
-  const { compte, eleve, deconnecter } = useSession();
+  const { compte, eleve, deconnecter, definirEleve } = useSession();
   const referentiel = useChargement<Referentiel>('/referentiel');
   const [confirmation, setConfirmation] = useState(false);
   const [suppression, setSuppression] = useState(false);
@@ -58,7 +60,8 @@ export default function Profil() {
       <Section titre="Mon parcours">
         <Carte plat>
           <Ligne titre="Mon ADN" sousTitre={profil} gauche={<Vignette icone={Dna} emoji="🧬" taille={40} />} onPress={() => router.push(eleve.codeRiasec ? '/resultat' : '/test')} />
-          <Ligne titre="Badges" sousTitre={eleve.badges.includes('explorateur') ? 'Explorateur' : 'Aucun pour le moment'} gauche={<Vignette icone={Award} emoji="🏅" taille={40} ton="neutre" />} dernier />
+          <Ligne titre="Mes candidatures" sousTitre="Documents, rappels et résultats" gauche={<Vignette icone={FileText} emoji="📨" taille={40} ton="neutre" />} onPress={() => router.push('/candidatures')} />
+          <Ligne titre="Badges" sousTitre={eleve.badges.length ? eleve.badges.map((b) => BADGES[b]?.nom ?? b).join(' · ') : 'Aucun pour le moment'} gauche={<Vignette icone={Award} emoji="🏅" taille={40} ton="neutre" />} dernier />
         </Carte>
       </Section>
 
@@ -70,6 +73,20 @@ export default function Profil() {
           {estCurateur(compte) && (
             <Ligne titre="Espace curateur" sousTitre="Valider et publier les opportunités" gauche={<Vignette icone={ClipboardCheck} emoji="📋" taille={40} />} onPress={() => router.push('/curation')} />
           )}
+          <Ligne
+            titre="Rappels par SMS ou WhatsApp"
+            sousTitre={eleve.alertesMessage ? 'Activés : dates limites de tes candidatures' : 'Désactivés'}
+            gauche={<Vignette icone={BellRing} emoji="🔔" taille={40} ton="neutre" />}
+            droite={<Texte v="fort" c={eleve.alertesMessage ? 'succes' : 'faible'}>{eleve.alertesMessage ? 'Oui' : 'Non'}</Texte>}
+            onPress={async () => {
+              try {
+                setErreur(null);
+                await definirEleve(await envoyer<Eleve>(`/eleves/${eleve.id}`, { alertesMessage: !eleve.alertesMessage }, 'PATCH'));
+              } catch (e) {
+                setErreur(e instanceof Error ? e.message : 'Erreur inconnue');
+              }
+            }}
+          />
           <Ligne titre="Apparence" sousTitre={`${t.nom} · ${libelleMode}`} gauche={<Vignette icone={Palette} emoji="🎨" taille={40} ton="neutre" />} onPress={() => router.push('/apparence')} dernier />
         </Carte>
       </Section>
@@ -92,7 +109,7 @@ export default function Profil() {
             <Texte v="fort">Te déconnecter de ce téléphone ?</Texte>
             <Texte v="petit" c="doux">Ton profil est conservé. Tu le retrouveras avec ton numéro.</Texte>
             <View style={{ flexDirection: 'row', gap: ESPACE.s, marginTop: ESPACE.m }}>
-              <Bouton titre="Me déconnecter" compact onPress={async () => { await deconnecter(); router.replace('/bienvenue'); }} />
+              <Bouton titre="Me déconnecter" compact onPress={async () => { await oublierPush(); await deconnecter(); router.replace('/bienvenue'); }} />
               <Bouton titre="Annuler" variante="secondaire" compact onPress={() => setConfirmation(false)} />
             </View>
           </Carte>

@@ -10,7 +10,7 @@ import { useSession } from '../../lib/session';
 import { useChargement } from '../../lib/useChargement';
 import { useTheme } from '../../theme/ThemeProvider';
 
-type Vue = 'pour_toi' | 'presque' | 'verifier';
+type Vue = 'pour_toi' | 'presque' | 'plus_tard' | 'verifier';
 
 function Verificateur() {
   const t = useTheme();
@@ -72,7 +72,7 @@ export default function Scout() {
   const [vue, setVue] = useState<Vue>('pour_toi');
   const enAttente = eleve?.consentement === 'en_attente';
   const fil = useChargement<Fil>(eleve && !enAttente ? `/scout/eleves/${eleve.id}/fil` : null);
-  const liste = vue === 'pour_toi' ? fil.donnees?.pourToi : fil.donnees?.presqueEligible;
+  const liste = vue === 'pour_toi' ? fil.donnees?.pourToi : vue === 'presque' ? fil.donnees?.presqueEligible : fil.donnees?.plusTard;
 
   return (
     <Ecran>
@@ -81,9 +81,10 @@ export default function Scout() {
       <View style={{ marginTop: ESPACE.m }}>
         <Segments
           options={[
-            { valeur: 'pour_toi', libelle: `Pour toi${fil.donnees ? ` · ${fil.donnees.pourToi.length}` : ''}` },
-            { valeur: 'presque', libelle: `Presque${fil.donnees ? ` · ${fil.donnees.presqueEligible.length}` : ''}` },
-            { valeur: 'verifier', libelle: 'Anti-arnaque' },
+            { valeur: 'pour_toi', libelle: 'Pour toi' },
+            { valeur: 'presque', libelle: 'Presque' },
+            { valeur: 'plus_tard', libelle: 'Plus tard' },
+            { valeur: 'verifier', libelle: 'Vérifier' },
           ]}
           valeur={vue}
           onChange={setVue}
@@ -103,6 +104,11 @@ export default function Scout() {
               vide={!!liste && liste.length === 0}
               messageVide={vue === 'pour_toi' ? 'Complète ton profil pour débloquer des opportunités.' : 'Rien ici pour le moment.'}
             />
+            {!!liste?.length && (
+              <Texte v="petit" c="doux" style={{ marginBottom: ESPACE.m }}>
+                {vue === 'pour_toi' ? `${liste.length} opportunité${liste.length > 1 ? 's' : ''} ouverte${liste.length > 1 ? 's' : ''} pour toi` : vue === 'presque' ? 'Il ne te manque qu’un critère que tu peux obtenir.' : 'Ce que tu pourras viser en grandissant. Prépare-toi dès maintenant.'}
+              </Texte>
+            )}
             {liste?.map((e) => <CarteOpportunite key={e.opportuniteId} element={e} onPress={() => router.push(`/opportunite/${e.opportunite.id}`)} />)}
           </>
         )}

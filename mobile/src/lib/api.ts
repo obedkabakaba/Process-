@@ -67,7 +67,7 @@ export async function lire<T>(chemin: string): Promise<{ donnees: T; horsLigne: 
   }
 }
 
-export function envoyer<T>(chemin: string, corps: unknown = {}, methode: 'POST' | 'PATCH' | 'DELETE' = 'POST'): Promise<T> {
+export function envoyer<T>(chemin: string, corps: unknown = {}, methode: 'POST' | 'PATCH' | 'PUT' | 'DELETE' = 'POST'): Promise<T> {
   return requete<T>(chemin, { method: methode, ...(methode === 'DELETE' ? {} : { body: JSON.stringify(corps) }) });
 }
 
@@ -98,6 +98,7 @@ export interface Eleve {
   province: string; ville: string | null; moyenne: number | null; sexe: string | null; langues: string[];
   scoresRiasec: Record<string, number> | null; codeRiasec: string | null; xp: number; badges: string[];
   consentement: 'non_requis' | 'en_attente' | 'accorde';
+  alertesMessage: boolean;
 }
 
 export interface Compte { id: string; telephone: string; role: 'eleve' | 'curateur' | 'admin' }
@@ -131,11 +132,11 @@ export interface Opportunite {
 }
 export interface Critere { code: string; libelle: string; statut: 'ok' | 'non' | 'a_verifier'; detail?: string; ameliorable: boolean }
 export interface Evaluation {
-  opportuniteId: string; pertinence: number; joursRestants: number | null; score: number; raisons: string[];
+  opportuniteId: string; pertinence: number; joursRestants: number | null; score: number; raisons: string[]; dansAnnees: number | null;
   eligibilite: { eligible: boolean; presqueEligible: boolean; criteres: Critere[]; nbOk: number; nbTotal: number };
 }
 export interface ElementFil extends Evaluation { opportunite: Opportunite }
-export interface Fil { pourToi: ElementFil[]; presqueEligible: ElementFil[] }
+export interface Fil { pourToi: ElementFil[]; presqueEligible: ElementFil[]; plusTard: ElementFil[] }
 
 export interface Alerte { code: string; message: string; gravite: string }
 export interface Verdict { niveau: 'danger' | 'prudence' | 'aucune_alerte'; score: number; titre: string; alertes: Alerte[]; conseils: string[] }
@@ -165,3 +166,14 @@ export interface SourceCuration { id: string; nom: string; url: string; format: 
 export interface BilanCollecte { statut: string; lues: number; nouvelles: number; brouillons: number; ignorees: number; erreurs: number; restantes: number }
 export interface RechercheCuration { id: string; intitule: string; actif: boolean; dernierPassage: string | null; dernierStatut: string | null }
 export interface BilanRecherche { statut: string; pistes: number; nouvelles: number; brouillons: number; ignorees: number; erreurs: number; recherchesWeb: number }
+
+// ----- Candidatures et notifications -----
+
+export type StatutCandidature = 'a_preparer' | 'postulee' | 'acceptee' | 'refusee' | 'abandonnee';
+export interface Candidature {
+  id: string; opportuniteId: string; statut: StatutCandidature; documentsPrets: string[]; postuleeLe: string | null; resultatLe: string | null;
+  updatedAt: string; joursRestants: number | null; opportunite: Opportunite;
+}
+export interface ResultatCandidature { candidature: Candidature; xpGagne: number; nouveauxBadges: string[]; eleve: Eleve }
+export interface NotificationKesho { id: string; type: string; titre: string; texte: string; lien: string | null; lueLe: string | null; createdAt: string }
+export interface Notifications { notifications: NotificationKesho[]; nonLues: number }

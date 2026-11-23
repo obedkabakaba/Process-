@@ -25,7 +25,7 @@ Ce document dit **ce qui est construit**, **ce qui vient ensuite** et **ce que l
 | **Rôles** (élève, curateur, administrateur) et gestion de l'équipe | ✅ Fait |
 | **Mesures d'usage** du pilote et statistiques | ✅ Fait |
 | Limites de débit, garde-fous de production, configuration Render, tests en CI | ✅ Fait |
-| Tests : 45 tests unitaires et 11 parcours de bout en bout | ✅ Passent |
+| Tests : 57 tests unitaires et 13 parcours de bout en bout | ✅ Passent |
 
 ### Application mobile : dossier `mobile/`
 
@@ -36,12 +36,13 @@ Ce document dit **ce qui est construit**, **ce qui vient ensuite** et **ce que l
 | Test Mon ADN, résultat, accueil, Explorer, Scout, Radar, Profil | ✅ Fait |
 | Modifier ses informations, se déconnecter, supprimer son compte | ✅ Fait |
 | Espace curateur : tableau de bord, recherches IA, fiche, Radar, sources | ✅ Fait |
+| Mes candidatures, centre de notifications, onglet « Plus tard » dans Scout, rappels par message dans le profil | ✅ Fait |
 | 6 apparences, chacune en clair et en sombre | ✅ Fait |
 | Lecture hors-ligne des dernières données chargées | ✅ Fait |
 
 Le parcours complet a été vérifié dans un navigateur (version web), sans erreur : connexion, profil d'une élève mineure, accord du parent, test, Scout, modification du profil, publication d'une fiche par un curateur, puis suppression du compte. **Il n'a pas encore été testé sur un téléphone Android réel.**
 
-Captures : [bienvenue](captures/bienvenue.png), [connexion](captures/connexion.png), [accord parental](captures/accord-parent.png), [accueil](captures/accueil.png), [accueil sombre](captures/accueil-sombre.png), [test](captures/test.png), [résultat](captures/resultat.png), [Scout](captures/scout.png), [opportunité](captures/opportunite.png), [anti-arnaque](captures/arnaque.png), [explorateur](captures/explorer.png), [métier](captures/metier.png), [Radar](captures/radar.png), [profil](captures/profil.png), [apparences](captures/apparence.png), [espace curateur](captures/curateur.png), [fiche](captures/curateur-fiche.png), [sources](captures/curateur-sources.png), [recherches IA](captures/curateur-recherches.png).
+Captures : [bienvenue](captures/bienvenue.png), [connexion](captures/connexion.png), [accord parental](captures/accord-parent.png), [accueil](captures/accueil.png), [accueil sombre](captures/accueil-sombre.png), [test](captures/test.png), [résultat](captures/resultat.png), [Scout](captures/scout.png), [opportunité](captures/opportunite.png), [anti-arnaque](captures/arnaque.png), [explorateur](captures/explorer.png), [métier](captures/metier.png), [Radar](captures/radar.png), [profil](captures/profil.png), [apparences](captures/apparence.png), [espace curateur](captures/curateur.png), [fiche](captures/curateur-fiche.png), [sources](captures/curateur-sources.png), [recherches IA](captures/curateur-recherches.png), [candidature](captures/candidature.png), [mes candidatures](captures/candidatures.png), [notifications](captures/notifications.png).
 
 Les six apparences côte à côte : [en clair](captures/apparences-clair.png), [en sombre](captures/apparences-sombre.png).
 
@@ -61,7 +62,8 @@ Les six apparences côte à côte : [en clair](captures/apparences-clair.png), [
 - L'accord parental repose sur un code envoyé au numéro que l'élève indique : un élève peut donner un autre numéro que celui de son parent.
 - Les règles anti-arnaque reconnaissent les arnaques classiques, pas toutes.
 - Salaires des métiers non renseignés ; tendances des métiers estimées.
-- Pas encore de notifications, de vidéos, de jeux ni de paiement.
+- Le résultat d'une candidature (acceptée, refusée) est déclaré par l'élève : rien ne le vérifie.
+- Pas encore de vidéos, de jeux ni de paiement.
 
 ## 2. Les prochains sprints
 
@@ -73,16 +75,19 @@ Le code du sprint 1 est fait. Il reste les actions du tableau « Ce qui manque e
 
 **Objectif :** 3 écoles pilotes, 100 élèves qui utilisent l'appli.
 
-### Sprint 2 : Scout devient vivant
+### Sprint 2 : Scout devient vivant (code en grande partie terminé)
 
-| Tâche | Détail |
+| Tâche | État |
 |---|---|
-| Régler l'IA | Premier essai réel des 8 recherches : coût par recherche, part de pistes fiables, erreurs d'extraction ; ajustement des consignes |
-| 20 sources officielles | Ajoutées et suivies dans l'espace curateur |
-| Notifications | Push et WhatsApp : nouvelle opportunité, rappels à J-7 et J-2 |
-| Suivi des candidatures | « Je postule », liste des documents, résultat |
-| Opportunités futures | « Dans 2 ans tu pourras viser X » transformé en objectifs |
-| Bot WhatsApp anti-arnaque | Transférer un message suspect, recevoir le verdict |
+| Recherche d'opportunités sur le web par l'IA | ✅ Fait, **pas encore essayée avec une vraie clé** |
+| Suivi des candidatures : « Je prépare ma candidature », documents à cocher, statut (à préparer, envoyée, acceptée, refusée), XP et badges | ✅ Fait |
+| Notifications dans l'appli : nouvelle opportunité (3 par semaine au plus), rappels à J-7 et J-2, Radar une semaine avant | ✅ Fait |
+| Notifications push sur le téléphone | ✅ Écrit, **pas encore essayé sur un vrai téléphone** (il faut d'abord construire l'appli avec EAS) |
+| Rappels par SMS ou WhatsApp pour les élèves qui l'acceptent | ✅ Écrit, dépend du fournisseur de messages |
+| Opportunités « plus tard » : ce que l'élève pourra viser en grandissant | ✅ Fait |
+| Vérificateur d'arnaque par WhatsApp ou SMS | ✅ Écrit, dépend du relais du fournisseur |
+| Régler l'IA sur de vraies annonces | ⏳ Attend une clé d'API |
+| 20 sources officielles vérifiées | ⏳ À faire par un curateur dans l'appli |
 
 ### Sprint 3 : la couche d'attraction
 

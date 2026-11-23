@@ -167,9 +167,10 @@ Bourse Excellence Sciences 2027 — Fondation X
 | 2. Extraction par IA | ✅ Écrite (`src/curation/extracteur.ts`) ; la recherche web est dans `src/curation/rechercheur.ts` : fiche structurée, citation exigée pour chaque critère, points incertains signalés. **Pas encore essayée avec une vraie clé d'API** |
 | 3. Vérification | ✅ Score de confiance et règles anti-arnaque. Rien n'est visible des élèves sans publication par un curateur ; un signal d'arnaque critique bloque la publication |
 | 4. Matching | ✅ Éligibilité par critère, « presque éligible », pertinence, urgence, diversité |
-| 5. Notification | ⏳ À faire. Le fil est visible dans l'appli |
-| 6. Accompagnement | ⏳ À faire. La fiche affiche déjà les documents à préparer |
-| Vérificateur d'arnaque | ✅ Dans l'onglet Scout, utilisable sans compte |
+| 5. Notification | ✅ Alerte à la publication pour chaque élève éligible (3 par semaine au plus), dans l'appli et par push. Push **pas encore essayés sur un vrai téléphone** |
+| 6. Accompagnement | ✅ « Je prépare ma candidature » : documents à cocher, rappels à J-7 et J-2 (aussi par SMS ou WhatsApp si l'élève l'accepte), statut et résultat |
+| Opportunités futures | ✅ Onglet « Plus tard » : ce que l'élève pourra viser quand il aura l'âge ou le niveau, avec une estimation en années |
+| Vérificateur d'arnaque | ✅ Dans l'onglet Scout, utilisable sans compte, et par WhatsApp ou SMS (dépend du relais du fournisseur) |
 
 Le parcours d'une annonce aujourd'hui : recherche IA sur le web, source surveillée ou texte collé → lecture de la page officielle → brouillon rempli par l'IA → relecture par un curateur dans l'appli → publication → visible des élèves éligibles.
 
@@ -184,4 +185,4 @@ Garde-fous de la recherche IA :
 
 Les règles anti-arnaque sont des règles de mots et de motifs : elles attrapent les arnaques classiques, pas toutes. Une annonce sans alerte n'est pas une annonce garantie, et l'appli le dit.
 
-Prochaines briques : régler l'IA sur de vraies annonces, puis les notifications (sprint 2 du [plan d'action](PLAN-ACTION.md)).
+Prochaine brique : régler l'IA sur de vraies annonces dès qu'une clé d'API est disponible.

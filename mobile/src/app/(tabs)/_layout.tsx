@@ -1,9 +1,11 @@
-import { Redirect } from 'expo-router';
+import { Redirect, router } from 'expo-router';
+import { useEffect } from 'react';
 import { Tabs } from 'expo-router/js-tabs';
 import { CalendarDays, Compass, House, LucideIcon, Target, UserRound } from 'lucide-react-native';
 import { ActivityIndicator, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Logo } from '../../components/Logo';
+import { ecouterOuvertures, enregistrerPush } from '../../lib/push';
 import { estCurateur, useSession } from '../../lib/session';
 import { useTheme } from '../../theme/ThemeProvider';
 
@@ -17,6 +19,14 @@ export default function Onglets() {
   const { pret, compte, eleve } = useSession();
   const t = useTheme();
   const insets = useSafeAreaInsets();
+  const eleveId = eleve?.id;
+
+  // Notifications push : enregistrement du téléphone, puis ouverture de l'écran lié quand on touche une alerte.
+  useEffect(() => {
+    if (!eleveId) return;
+    enregistrerPush().catch(() => undefined);
+    return ecouterOuvertures((lien) => router.push(lien as never));
+  }, [eleveId]);
 
   if (!pret) {
     return (

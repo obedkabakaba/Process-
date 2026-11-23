@@ -15,7 +15,7 @@ export function jourEtMois(iso: string): { jour: string; mois: string } {
 export function formaterDelai(jours: number | null): string {
   if (jours === null) return 'Dates sur le site';
   if (jours <= 0) return "Aujourd'hui";
-  return `${jours} j restants`;
+  return jours === 1 ? '1 j restant' : `${jours} j restants`;
 }
 
 /** Retire les emojis d'un texte venu de l'API. */
@@ -64,4 +64,21 @@ export function dateCourte(iso: string | null): string {
   const d = new Date(iso);
   const deux = (n: number) => String(n).padStart(2, '0');
   return `${deux(d.getUTCDate())}/${deux(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}`;
+}
+
+/** Durée écoulée, en français court : « à l'instant », « il y a 3 h », « il y a 2 j ». */
+export function tempsEcoule(iso: string, maintenant: Date = new Date()): string {
+  const minutes = Math.floor((maintenant.getTime() - new Date(iso).getTime()) / 60_000);
+  if (minutes < 1) return "à l'instant";
+  if (minutes < 60) return `il y a ${minutes} min`;
+  const heures = Math.floor(minutes / 60);
+  if (heures < 24) return `il y a ${heures} h`;
+  const jours = Math.floor(heures / 24);
+  if (jours < 30) return `il y a ${jours} j`;
+  return formaterDate(iso);
+}
+
+export function formaterAnnees(n: number): string {
+  if (n <= 0) return 'Bientôt';
+  return n === 1 ? "Dans 1 an environ" : `Dans ${n} ans environ`;
 }

@@ -1,12 +1,14 @@
 import { router, useFocusEffect } from 'expo-router';
-import { ArrowRight, UsersRound, Zap } from 'lucide-react-native';
+import { ArrowRight, Bell, UsersRound, Zap } from 'lucide-react-native';
 import { useCallback, useRef } from 'react';
+import { Pressable } from 'react-native';
 import { ScrollView, Text, View } from 'react-native';
 import { CarteOpportunite } from '../../components/CarteOpportunite';
 import { symboleType } from '../../components/icones';
 import { TuileMetier } from '../../components/TuileMetier';
 import { Bandeau, BandeauHorsLigne, Barre, Bouton, Ecran, ESPACE, Etat, Hero, Icone, Section, Texte } from '../../components/ui';
-import { Evenement, Fil, Recommandations } from '../../lib/api';
+import { Candidature, Evenement, Fil, Notifications, Recommandations } from '../../lib/api';
+import { CarteCandidature } from '../../components/CarteCandidature';
 import { jourEtMois, niveauJeu } from '../../lib/format';
 import { useSession } from '../../lib/session';
 import { useChargement } from '../../lib/useChargement';
@@ -20,14 +22,22 @@ export default function Accueil() {
   const fil = useChargement<Fil>(eleve && !enAttente ? `/scout/eleves/${eleve.id}/fil` : null);
   const radar = useChargement<Evenement[]>(eleve ? `/radar?niveau=${eleve.niveau}&province=${encodeURIComponent(eleve.province)}` : null);
   const reco = useChargement<Recommandations>(eleve && aPasseTest ? `/eleves/${eleve.id}/recommandations` : null);
+  const notifs = useChargement<Notifications>(eleve ? `/eleves/${eleve.id}/notifications` : null);
+  const candidatures = useChargement<Candidature[]>(eleve && !enAttente ? `/eleves/${eleve.id}/candidatures` : null);
 
   // Le profil (XP, badges) est relu à chaque retour sur l'accueil.
   // La référence évite de relancer l'effet quand le profil lui-même vient d'être mis à jour.
   const rafraichirRef = useRef(rafraichir);
   rafraichirRef.current = rafraichir;
+  const rechargerNotifs = useRef(notifs.recharger);
+  rechargerNotifs.current = notifs.recharger;
+  const rechargerCandidatures = useRef(candidatures.recharger);
+  rechargerCandidatures.current = candidatures.recharger;
   useFocusEffect(
     useCallback(() => {
       rafraichirRef.current();
+      rechargerNotifs.current();
+      rechargerCandidatures.current();
     }, []),
   );
 
@@ -48,6 +58,15 @@ export default function Accueil() {
           <Texte v="note" c="doux">Mbote</Texte>
           <Texte v="sousTitre">{eleve.prenom}</Texte>
         </View>
+        <Pressable accessibilityRole="button" accessibilityLabel={`Notifications${notifs.donnees?.nonLues ? `, ${notifs.donnees.nonLues} non lues` : ''}`} onPress={() => router.push('/notifications')} hitSlop={8}
+          style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: t.c.retrait, alignItems: 'center', justifyContent: 'center' }}>
+          <Bell size={18} color={t.c.texte} />
+          {!!notifs.donnees?.nonLues && (
+            <View style={{ position: 'absolute', top: -2, right: -2, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: t.c.accent, alignItems: 'center', justifyContent: 'center' }}>
+              <Texte v="note" c="surAccent" style={{ fontSize: 10, lineHeight: 12 }}>{notifs.donnees.nonLues > 9 ? '9+' : notifs.donnees.nonLues}</Texte>
+            </View>
+          )}
+        </Pressable>
         <View accessibilityLabel={`${eleve.xp} XP, niveau ${jeu.niveau}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: t.c.retrait, borderRadius: 999, paddingHorizontal: 12, height: 36 }}>
           <Icone icone={Zap} emoji="⚡" taille={16} couleur={t.c.texte} />
           <Texte v="fort">{eleve.xp}</Texte>
@@ -97,6 +116,16 @@ export default function Accueil() {
           {opportunites.map((e) => (
             <CarteOpportunite key={e.opportuniteId} element={e} onPress={() => router.push(`/opportunite/${e.opportunite.id}`)} />
           ))}
+        </Section>
+      )}
+
+      {!!candidatures.donnees?.some((c) => c.statut === 'a_preparer' || c.statut === 'postulee') && (
+        <Section titre="Mes candidatures" action="Tout voir" onAction={() => router.push('/candidatures')}>
+          {candidatures.donnees
+            .filter((c) => c.statut === 'a_preparer' || c.statut === 'postulee')
+            .sort((a, b) => (a.joursRestants ?? 999) - (b.joursRestants ?? 999))
+            .slice(0, 2)
+            .map((c) => <CarteCandidature key={c.id} c={c} />)}
         </Section>
       )}
 

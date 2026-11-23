@@ -14,8 +14,11 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { configurerAffichagePush } from '../lib/push';
 import { FournisseurSession } from '../lib/session';
 import { FournisseurTheme, useTheme } from '../theme/ThemeProvider';
+
+configurerAffichagePush();
 
 function Navigation() {
   const t = useTheme();
@@ -41,6 +44,8 @@ function Navigation() {
         <Stack.Screen name="curation/radar" options={{ title: 'Radar' }} />
         <Stack.Screen name="curation/sources" options={{ title: 'Sources' }} />
         <Stack.Screen name="curation/recherches" options={{ title: 'Recherches IA' }} />
+        <Stack.Screen name="candidatures" options={{ title: 'Mes candidatures' }} />
+        <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="test" options={{ headerShown: false }} />
         <Stack.Screen name="resultat" options={{ title: 'Mon ADN' }} />

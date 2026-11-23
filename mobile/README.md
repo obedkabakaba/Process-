@@ -14,10 +14,14 @@ Elle a besoin de l'API du dépôt `Process-bakend`.
 | Mon ADN | Profil dominant, forces, métiers et options recommandés |
 | Accueil | Prochaine échéance, opportunités, métiers, XP |
 | Explorer | Métiers et écoles, avec recherche et filtres |
-| Scout | Opportunités « Pour toi », « Presque » et vérificateur d'arnaque |
+| Scout | Opportunités « Pour toi », « Presque », « Plus tard » et vérificateur d'arnaque |
 | Radar | Dates des examens et des inscriptions pour la classe de l'élève |
-| Profil | Informations, modification, apparence, déconnexion, suppression du compte |
+| Profil | Informations, modification, rappels par SMS ou WhatsApp, apparence, déconnexion, suppression du compte |
+| Mes candidatures | Candidatures groupées par statut, documents prêts, délai |
+| Notifications | Nouvelles opportunités, rappels de date limite, dates du Radar |
 | Espace curateur | Réservé aux curateurs : tableau de bord, recherches IA sur le web, fiche avec analyse par IA, Radar, sources |
+
+Sur un vrai téléphone, l'appli demande l'autorisation d'envoyer des notifications et enregistre son jeton push auprès de l'API (après configuration du projet EAS ; pas encore essayé).
 
 Le jeton de session est gardé dans le coffre chiffré du téléphone. Les dernières données chargées restent visibles sans connexion (un bandeau « Hors-ligne » l'indique).
 

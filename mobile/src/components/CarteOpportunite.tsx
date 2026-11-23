@@ -1,14 +1,14 @@
-import { Check, Clock, ShieldCheck, TriangleAlert } from 'lucide-react-native';
+import { Check, Clock, Hourglass, ShieldCheck, TriangleAlert } from 'lucide-react-native';
 import { View } from 'react-native';
 import { ElementFil } from '../lib/api';
-import { formaterDelai } from '../lib/format';
+import { formaterAnnees, formaterDelai } from '../lib/format';
 import { useTheme } from '../theme/ThemeProvider';
 import { symboleType } from './icones';
 import { Carte, Pastille, Texte, Vignette } from './ui';
 
 export function CarteOpportunite({ element, onPress }: { element: ElementFil; onPress: () => void }) {
   const t = useTheme();
-  const { opportunite: o, eligibilite, joursRestants } = element;
+  const { opportunite: o, eligibilite, joursRestants, dansAnnees } = element;
   const type = symboleType(o.type);
   const manquant = eligibilite.criteres.find((c) => c.statut === 'non');
   const urgent = joursRestants !== null && joursRestants <= 7;
@@ -26,12 +26,14 @@ export function CarteOpportunite({ element, onPress }: { element: ElementFil; on
         </View>
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 12 }}>
-        {eligibilite.eligible ? (
+        {dansAnnees !== null && dansAnnees !== undefined && !eligibilite.eligible ? (
+          <Pastille icone={Hourglass} ton="accent" texte={formaterAnnees(dansAnnees)} />
+        ) : eligibilite.eligible ? (
           <Pastille icone={Check} ton="succes" texte={eligibilite.nbTotal === 0 ? 'Ouvert à tous' : `${eligibilite.nbOk}/${eligibilite.nbTotal} critères`} />
         ) : manquant ? (
           <Pastille icone={TriangleAlert} ton="alerte" texte={`Manque : ${manquant.libelle}`} />
         ) : null}
-        <Pastille icone={Clock} ton={urgent ? 'danger' : 'neutre'} texte={formaterDelai(joursRestants)} />
+        {dansAnnees === null || dansAnnees === undefined ? <Pastille icone={Clock} ton={urgent ? 'danger' : 'neutre'} texte={formaterDelai(joursRestants)} /> : null}
         {o.demo && <Pastille texte="Exemple" />}
       </View>
     </Carte>
